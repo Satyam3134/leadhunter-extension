@@ -1,0 +1,62 @@
+{
+  "manifest_version": 3,
+  "name": "LeadHunter Pro",
+  "version": "1.0.0",
+  "description": "Extract clean, ready-to-use business leads in 1 click. Export to CSV or send to CRM/WhatsApp.",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting",
+    "tabs",
+    "alarms",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://*.indiamart.com/*",
+    "https://*.justdial.com/*",
+    "https://*.google.com/maps/*",
+    "https://*.google.co.in/maps/*",
+    "https://*.google.com/search*",
+    "https://*.google.co.in/search*",
+    "https://*.bing.com/*",
+    "https://*.linkedin.com/*"
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "LeadHunter Pro",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "48": "assets/icon48.png",
+      "128": "assets/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.indiamart.com/*",
+        "https://*.justdial.com/*",
+        "https://www.google.com/maps/*",
+        "https://maps.google.com/*",
+        "https://www.bing.com/maps/*",
+        "https://*.linkedin.com/*"
+      ],
+      "js": ["content/content.js"],
+      "css": ["styles/content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "assets/icon16.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["styles/panel.css", "popup/panel.html"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

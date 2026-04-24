@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LeadHunter Pro</title>
+    <link rel="stylesheet" href="popup.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome for icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      crossorigin="anonymous"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-left">
+          <div class="logo">
+            <div class="logo-mark">
+              <i class="fa-solid fa-crosshairs"></i>
+            </div>
+            <span class="logo-text">LeadHunter</span>
+            <span class="logo-badge">PRO</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="usage-chip">
+            <span class="usage-dot"></span>
+            <span id="usageCount">0 / 50</span>
+            <span class="usage-label">today</span>
+          </div>
+          <button
+            class="btn-icon"
+            id="fullscreenBtn"
+            title="Open in Full Screen"
+          >
+            <i
+              class="fa-solid fa-up-right-and-down-left-from-center"
+              style="font-size: 11px"
+            ></i>
+          </button>
+          <button class="btn-icon" id="settingsBtn" title="Settings">
+            <i class="fa-solid fa-gear" style="font-size: 12px"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab active" data-tab="extract">
+          <i class="fa-solid fa-bolt"></i> Extract
+        </button>
+        <button class="tab" data-tab="leads">
+          <i class="fa-solid fa-users"></i> Leads
+          <span class="tab-count" id="leadsTabCount">0</span>
+        </button>
+        <button class="tab" data-tab="export">
+          <i class="fa-solid fa-file-arrow-down"></i> Export
+        </button>
+      </div>
+
+      <!-- ===== TAB: EXTRACT ===== -->
+      <div class="tab-content active" id="tab-extract">
+        <div class="extract-split-container">
+          <div class="extract-left">
+            <!-- Keywords Input -->
+            <div class="section">
+              <label class="field-label"
+                ><i class="fa-solid fa-magnifying-glass"></i> Keywords
+                <span class="hint">comma separated</span></label
+              >
+              <div class="input-wrap">
+                <i
+                  class="fa-solid fa-search input-icon"
+                  style="font-size: 11px; color: #999"
+                ></i>
+                <input
+                  type="text"
+                  id="keywords"
+                  placeholder="e.g. steel supplier, hardware, chemicals"
+                  class="input"
+                />
+              </div>
+              <div class="tag-row" id="keywordTags"></div>
+            </div>
+
+            <!-- Location -->
+            <div class="section two-col">
+              <div>
+                <label class="field-label"
+                  ><i class="fa-solid fa-map-location-dot"></i> State</label
+                >
+                <!-- Custom Searchable State Dropdown -->
+                <div class="custom-select-wrap" id="stateDropdownWrap">
+                  <div class="custom-select-trigger" id="stateTrigger">
+                    <span id="stateDisplay">Select State</span>
+                    <i class="fa-solid fa-chevron-down caret"></i>
+                  </div>
+                  <div class="custom-select-dropdown" id="stateDropdown">
+                    <div class="dropdown-search-wrap">
+                      <i
+                        class="fa-solid fa-search"
+                        style="font-size: 10px; color: #999"
+                      ></i>
+                      <input
+                        type="text"
+                        id="stateSearch"
+                        class="dropdown-search"
+                        placeholder="Search state…"
+                      />
+                    </div>
+                    <ul class="dropdown-list" id="stateList"></ul>
+                  </div>
+                  <input type="hidden" id="stateSelect" value="" />
+                </div>
+              </div>
+              <div>
+                <label class="field-label"
+                  ><i class="fa-solid fa-city"></i> City
+                  <span class="hint">multi-select</span></label
+                >
+                <!-- Custom Searchable Multi-Select City Dropdown -->
+                <div class="custom-select-wrap" id="cityDropdownWrap">
+                  <div class="custom-select-trigger" id="cityTrigger">
+                    <span id="cityDisplay">Select state first</span>
+                    <i class="fa-solid fa-chevron-down caret"></i>
+                  </div>
+                  <div class="custom-select-dropdown" id="cityDropdown">
+                    <div class="dropdown-search-wrap">
+                      <i
+                        class="fa-solid fa-search"
+                        style="font-size: 10px; color: #999"
+                      ></i>
+                      <input
+                        type="text"
+                        id="citySearch"
+                        class="dropdown-search"
+                        placeholder="Search city…"
+                      />
+                    </div>
+                    <div class="dropdown-select-all">
+                      <label class="dropdown-check-item">
+                        <input type="checkbox" id="selectAllCities" />
+                        <span>Select All</span>
+                      </label>
+                    </div>
+                    <ul class="dropdown-list" id="cityList"></ul>
+                  </div>
+                </div>
+                <div class="city-tags" id="cityTags"></div>
+              </div>
+            </div>
+
+            <!-- Sources -->
+            <div class="section">
+              <label class="field-label"
+                ><i class="fa-solid fa-satellite-dish"></i> Sources</label
+              >
+              <div class="sources-grid">
+                <label class="source-chip" data-source="google_maps">
+                  <input type="checkbox" value="google_maps" checked />
+                  <div class="source-chip-inner">
+                    <div class="source-icon gmap">
+                      <i class="fa-brands fa-google"></i>
+                    </div>
+                    <span>Google Maps</span>
+                  </div>
+                </label>
+                <label class="source-chip" data-source="bing_maps">
+                  <input type="checkbox" value="bing_maps" />
+                  <div class="source-chip-inner">
+                    <div class="source-icon bing">
+                      <i class="fa-brands fa-microsoft"></i>
+                    </div>
+                    <span>Bing Maps</span>
+                  </div>
+                </label>
+                <label class="source-chip" data-source="indiamart">
+                  <input type="checkbox" value="indiamart" checked />
+                  <div class="source-chip-inner">
+                    <div class="source-icon indiamart">
+                      <i class="fa-solid fa-store"></i>
+                    </div>
+                    <span>IndiaMart</span>
+                  </div>
+                </label>
+                <label class="source-chip" data-source="justdial">
+                  <input type="checkbox" value="justdial" />
+                  <div class="source-chip-inner">
+                    <div class="source-icon justdial">
+                      <i class="fa-solid fa-phone-volume"></i>
+                    </div>
+                    <span>JustDial</span>
+                  </div>
+                </label>
+                <label class="source-chip" data-source="linkedin_jobs">
+                  <input type="checkbox" value="linkedin_jobs" />
+                  <div class="source-chip-inner">
+                    <div class="source-icon linkedin">
+                      <i class="fa-brands fa-linkedin"></i>
+                    </div>
+                    <span>LinkedIn</span>
+                  </div>
+                </label>
+                <label class="source-chip" data-source="other_maps">
+                  <input type="checkbox" value="other_maps" />
+                  <div class="source-chip-inner">
+                    <div class="source-icon other">
+                      <i class="fa-solid fa-compass"></i>
+                    </div>
+                    <span>Other Maps</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- LinkedIn mode (shown only when LinkedIn is checked) -->
+            <div class="section" id="linkedinOptions" style="display: none">
+              <label class="field-label"
+                ><i class="fa-brands fa-linkedin"></i> LinkedIn Mode</label
+              >
+              <div class="radio-group">
+                <label class="radio-opt">
+                  <input
+                    type="radio"
+                    name="linkedinMode"
+                    value="hiring"
+                    checked
+                  />
+                  <span>Hiring / Jobs</span>
+                </label>
+                <label class="radio-opt">
+                  <input type="radio" name="linkedinMode" value="projects" />
+                  <span>Projects / Freelance</span>
+                </label>
+                <label class="radio-opt">
+                  <input type="radio" name="linkedinMode" value="leads" />
+                  <span>Business Leads</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Options Row -->
+            <div class="section options-row">
+              <div class="option-toggle">
+                <label class="toggle-label"
+                  ><i class="fa-solid fa-arrows-spin"></i> Auto-scroll</label
+                >
+                <label class="toggle">
+                  <input type="checkbox" id="autoScroll" checked />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="option-toggle">
+                <label class="toggle-label"
+                  ><i class="fa-solid fa-phone"></i> Reveal phones</label
+                >
+                <label class="toggle">
+                  <input type="checkbox" id="revealPhone" checked />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="option-toggle">
+                <label class="toggle-label"
+                  ><i class="fa-solid fa-filter"></i> Dedup</label
+                >
+                <label class="toggle">
+                  <input type="checkbox" id="dedup" checked />
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Max Leads -->
+            <div class="section">
+              <label class="field-label"
+                ><i class="fa-solid fa-sliders"></i> Max leads per source
+                <span class="hint" id="maxHint">50</span></label
+              >
+              <input
+                type="range"
+                id="maxLeads"
+                min="10"
+                max="500"
+                step="10"
+                value="50"
+                class="range-input"
+              />
+              <div class="range-labels">
+                <span>10</span>
+                <span>500</span>
+              </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="section btn-group-row">
+              <button class="btn-primary" id="startBtn">
+                <i class="fa-solid fa-rocket"></i>
+                <span class="btn-text">Start Extraction</span>
+              </button>
+              <button
+                class="btn-outline"
+                id="resetFieldsBtn"
+                title="Clear all fields & selections"
+              >
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Desktop View Leads Table (visible only in fullscreen) -->
+          <div class="extract-right desktop-only">
+            <div class="leads-table-container">
+              <div class="leads-toolbar">
+                <div class="stat-item">
+                  <span class="stat-num" id="desktopTotalLeads">0</span>
+                  <span class="stat-label">Leads Saved</span>
+                </div>
+              </div>
+              <div class="leads-table-wrap">
+                <table class="leads-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Phone</th>
+                      <th>Source</th>
+                      <th>City</th>
+                    </tr>
+                  </thead>
+                  <tbody id="desktopLeadsTableBody">
+                    <tr class="empty-row">
+                      <td colspan="4">Leads will appear here...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== TAB: LEADS ===== -->
+      <div class="tab-content" id="tab-leads">
+        <!-- Stats bar -->
+        <div class="stats-bar">
+          <div class="stat-item">
+            <span class="stat-num" id="totalLeads">0</span>
+            <span class="stat-label">Total</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num" id="gmapLeads">0</span>
+            <span class="stat-label">Maps</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num" id="indiaLeads">0</span>
+            <span class="stat-label">IndiaMart</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num" id="jdLeads">0</span>
+            <span class="stat-label">JustDial</span>
+          </div>
+        </div>
+
+        <!-- Search filter -->
+        <div class="leads-toolbar">
+          <div class="search-wrap">
+            <i
+              class="fa-solid fa-search"
+              style="
+                position: absolute;
+                left: 8px;
+                font-size: 10px;
+                color: #bbb;
+              "
+            ></i>
+            <input
+              type="text"
+              id="leadsSearch"
+              placeholder="Search by name, phone, city…"
+              class="search-input"
+            />
+          </div>
+          <select id="sourceFilter" class="select-sm">
+            <option value="">All Sources</option>
+            <option value="google_maps">Google Maps</option>
+            <option value="bing_maps">Bing Maps</option>
+            <option value="indiamart">IndiaMart</option>
+            <option value="justdial">JustDial</option>
+            <option value="linkedin_jobs">LinkedIn</option>
+          </select>
+        </div>
+
+        <!-- Leads table -->
+        <div class="leads-table-wrap">
+          <table class="leads-table">
+            <thead>
+              <tr>
+                <th><input type="checkbox" id="selectAll" /></th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Source</th>
+                <th>City</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="leadsTableBody">
+              <tr class="empty-row">
+                <td colspan="6">
+                  <div class="empty-state">
+                    <i
+                      class="fa-solid fa-inbox"
+                      style="font-size: 32px; color: #ddd"
+                    ></i>
+                    <p>No leads yet.<br />Go to Extract tab to start.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Bulk actions -->
+        <div class="bulk-actions" id="bulkActions" style="display: none">
+          <span id="selectedCount">0 selected</span>
+          <button class="btn-sm btn-danger" id="deleteSelected">
+            <i class="fa-solid fa-trash"></i> Delete
+          </button>
+          <button class="btn-sm btn-whatsapp" id="whatsappSelected">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <!-- ===== TAB: EXPORT ===== -->
+      <div class="tab-content" id="tab-export">
+        <div class="section">
+          <label class="field-label"
+            ><i class="fa-solid fa-file-export"></i> Export Format</label
+          >
+          <div class="export-options">
+            <label class="export-opt selected">
+              <input type="radio" name="exportFormat" value="csv" checked />
+              <div class="export-opt-inner">
+                <i class="fa-solid fa-file-csv" style="font-size: 18px"></i>
+                <span>CSV File</span>
+              </div>
+            </label>
+            <label class="export-opt">
+              <input type="radio" name="exportFormat" value="clipboard" />
+              <div class="export-opt-inner">
+                <i class="fa-solid fa-clipboard" style="font-size: 18px"></i>
+                <span>Clipboard</span>
+              </div>
+            </label>
+            <label class="export-opt">
+              <input type="radio" name="exportFormat" value="whatsapp" />
+              <div class="export-opt-inner">
+                <i class="fa-brands fa-whatsapp" style="font-size: 18px"></i>
+                <span>WhatsApp</span>
+              </div>
+            </label>
+            <label class="export-opt">
+              <input type="radio" name="exportFormat" value="webhook" />
+              <div class="export-opt-inner">
+                <i class="fa-solid fa-webhook" style="font-size: 18px"></i>
+                <span>Webhook / CRM</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Webhook URL (shown for webhook) -->
+        <div class="section" id="webhookSection" style="display: none">
+          <label class="field-label"
+            ><i class="fa-solid fa-link"></i> Webhook URL</label
+          >
+          <input
+            type="url"
+            id="webhookUrl"
+            placeholder="https://hooks.yourcrm.com/..."
+            class="input"
+          />
+        </div>
+
+        <!-- WhatsApp Message Template (shown for whatsapp) -->
+        <div class="section" id="waSection" style="display: none">
+          <label class="field-label"
+            ><i class="fa-brands fa-whatsapp"></i> Message Template</label
+          >
+          <textarea
+            id="waTemplate"
+            class="textarea"
+            rows="3"
+            placeholder="Hi {name}, I found your business on {source}. Would you like to connect?"
+          ></textarea>
+          <p class="field-hint">Variables: {name}, {phone}, {city}, {source}</p>
+        </div>
+
+        <!-- Fields to export -->
+        <div class="section">
+          <label class="field-label"
+            ><i class="fa-solid fa-list-check"></i> Include Fields</label
+          >
+          <div class="field-checks">
+            <label class="check-item"
+              ><input type="checkbox" checked /> Name</label
+            >
+            <label class="check-item"
+              ><input type="checkbox" checked /> Phone</label
+            >
+            <label class="check-item"
+              ><input type="checkbox" checked /> Source</label
+            >
+            <label class="check-item"
+              ><input type="checkbox" checked /> Location</label
+            >
+            <label class="check-item"
+              ><input type="checkbox" checked /> Category</label
+            >
+            <label class="check-item"><input type="checkbox" /> Website</label>
+            <label class="check-item"><input type="checkbox" /> Rating</label>
+            <label class="check-item"><input type="checkbox" /> Reviews</label>
+          </div>
+        </div>
+
+        <!-- Export button -->
+        <div class="section">
+          <button class="btn-primary" id="exportBtn">
+            <i class="fa-solid fa-download"></i>
+            <span id="exportBtnText">Export CSV</span>
+          </button>
+        </div>
+
+        <!-- Recent exports -->
+        <div class="section">
+          <label class="field-label"
+            ><i class="fa-solid fa-clock-rotate-left"></i> History</label
+          >
+          <div class="export-history" id="exportHistory">
+            <div class="history-empty">No exports yet</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== LIVE SCRAPING OVERLAY ===== -->
+      <div class="scraping-overlay" id="scrapingOverlay" style="display: none">
+        <div class="scraping-card">
+          <div class="scraping-header">
+            <div class="scraping-spinner"></div>
+            <span id="scrapingStatus">Initializing…</span>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-bar">
+              <div
+                class="progress-fill"
+                id="progressFill"
+                style="width: 0%"
+              ></div>
+            </div>
+            <span class="progress-text" id="progressText">0%</span>
+          </div>
+
+          <div class="live-log" id="liveLog">
+            <div class="log-line log-info">Starting extraction engine…</div>
+          </div>
+
+          <div class="scraping-stats">
+            <div class="sc-stat">
+              <span class="sc-num" id="scFound">0</span>
+              <span class="sc-lbl"><i class="fa-solid fa-eye"></i> Found</span>
+            </div>
+            <div class="sc-stat">
+              <span class="sc-num" id="scDupes">0</span>
+              <span class="sc-lbl"><i class="fa-solid fa-copy"></i> Dupes</span>
+            </div>
+            <div class="sc-stat">
+              <span class="sc-num" id="scSaved">0</span>
+              <span class="sc-lbl"
+                ><i class="fa-solid fa-floppy-disk"></i> Saved</span
+              >
+            </div>
+          </div>
+
+          <div class="scraping-actions">
+            <button class="btn-pause" id="pauseBtn">
+              <i class="fa-solid fa-pause"></i> <span>Pause</span>
+            </button>
+            <button class="btn-stop" id="stopBtn">
+              <i class="fa-solid fa-stop"></i> Stop
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SETTINGS PANEL ===== -->
+      <div class="settings-panel" id="settingsPanel" style="display: none">
+        <div class="settings-header">
+          <h3><i class="fa-solid fa-gear"></i> Settings</h3>
+          <button class="btn-icon" id="closeSettings">
+            <i class="fa-solid fa-xmark" style="font-size: 13px"></i>
+          </button>
+        </div>
+
+        <div class="settings-body">
+          <div class="settings-row">
+            <label
+              ><i class="fa-solid fa-hourglass-half"></i> Delay between requests
+              (ms)</label
+            >
+            <input
+              type="number"
+              id="delayMs"
+              value="800"
+              min="300"
+              max="3000"
+              class="input-sm"
+            />
+          </div>
+          <div class="settings-row">
+            <label
+              ><i class="fa-solid fa-pager"></i> Max pages per source</label
+            >
+            <input
+              type="number"
+              id="maxPages"
+              value="5"
+              min="1"
+              max="20"
+              class="input-sm"
+            />
+          </div>
+          <div class="settings-row">
+            <label><i class="fa-solid fa-phone"></i> Phone country code</label>
+            <input type="text" id="countryCode" value="+91" class="input-sm" />
+          </div>
+          <div class="settings-row">
+            <label
+              ><i class="fa-solid fa-window-maximize"></i> Show floating
+              button</label
+            >
+            <label class="toggle">
+              <input type="checkbox" id="showFloating" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="settings-row">
+            <label><i class="fa-solid fa-award"></i> Plan</label>
+            <div class="plan-badge free">Free Plan</div>
+          </div>
+          <button class="btn-outline upgrade-btn">
+            <i class="fa-solid fa-crown"></i> Upgrade to Pro — Unlimited
+          </button>
+
+          <div class="settings-row danger-row">
+            <label><i class="fa-solid fa-trash"></i> Clear all leads</label>
+            <button class="btn-sm btn-danger" id="clearAllLeads">Clear</button>
+          </div>
+          <div class="settings-row danger-row">
+            <label
+              ><i class="fa-solid fa-broom"></i> Reset Extension (Wipe
+              all)</label
+            >
+            <button class="btn-sm btn-danger" id="wipeAllData">Wipe</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast notification -->
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
